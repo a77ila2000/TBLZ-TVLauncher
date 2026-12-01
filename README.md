@@ -57,6 +57,6 @@
 
 [변경 내역](CHANGELOG.md)
 
-v1.0.27 (versionCode 28). [APK와 SHA-256 다운로드](https://github.com/a77ila2000/TBLZ-TVLauncher/releases/tag/v1.0.27).
+v1.0.28 (versionCode 29). [APK와 SHA-256 다운로드](https://github.com/a77ila2000/TBLZ-TVLauncher/releases/tag/v1.0.28).
 
-Wavve 실시간 재생에서 인증 세션 만료 시 저장된 계정으로 한 번 갱신하고 재시도합니다. 이용권·판권 오류는 로그인 만료와 구분합니다. [변경 내역](CHANGELOG.md).
+Wavve 로그아웃 시 저장된 계정 정보도 삭제합니다. 세션 만료 시에는 저장된 계정으로 한 번 갱신하고 재시도합니다. [변경 내역](CHANGELOG.md).

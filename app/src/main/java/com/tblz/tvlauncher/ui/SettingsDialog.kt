@@ -97,6 +97,10 @@ class SettingsDialog(
         binding.btnWavveLogout.setOnClickListener {
             ConfigStore.wavveAuthKey = ""
             ConfigStore.wavveDeviceId = ""
+            ConfigStore.wavveId = ""
+            ConfigStore.wavvePw = ""
+            binding.etWavveId.setText("")
+            binding.etWavvePw.setText("")
             updateStatus()
             Toast.makeText(context, "Wavve 로그아웃되었습니다.", Toast.LENGTH_SHORT).show()
             onSettingsSaved()
@@ -146,10 +150,14 @@ class SettingsDialog(
 
         // Wavve Status
         val isWavveLoggedIn = ConfigStore.wavveAuthKey.isNotEmpty()
-        binding.btnWavveLogout.isVisible = isWavveLoggedIn
+        val hasWavveLoginData = isWavveLoggedIn || ConfigStore.wavveId.isNotEmpty() || ConfigStore.wavvePw.isNotEmpty()
+        binding.btnWavveLogout.isVisible = hasWavveLoginData
         if (isWavveLoggedIn) {
             binding.tvWavveStatus.text = "● 로그인됨"
             binding.tvWavveStatus.setTextColor(ContextCompat.getColor(context, R.color.primary))
+        } else if (hasWavveLoginData) {
+            binding.tvWavveStatus.text = "저장 정보 있음"
+            binding.tvWavveStatus.setTextColor(ContextCompat.getColor(context, R.color.text_dim))
         } else {
             binding.tvWavveStatus.text = "로그인 안됨"
             binding.tvWavveStatus.setTextColor(ContextCompat.getColor(context, R.color.text_dim))
