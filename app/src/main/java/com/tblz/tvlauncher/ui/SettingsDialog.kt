@@ -2,9 +2,13 @@ package com.tblz.tvlauncher.ui
 
 import android.app.Dialog
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.Window
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -13,10 +17,14 @@ import androidx.core.view.isVisible
 import com.tblz.tvlauncher.R
 import com.tblz.tvlauncher.databinding.DialogSettingsBinding
 import com.tblz.tvlauncher.engine.ConfigStore
+import com.tblz.tvlauncher.engine.LauncherUpdateManager
 import com.tblz.tvlauncher.engine.WavveEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SettingsDialog(
     context: Context,
@@ -25,6 +33,9 @@ class SettingsDialog(
 
     private lateinit var binding: DialogSettingsBinding
     private var tvingLoginDialog: TvingLoginDialog? = null
+    private val updateScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var updateJob: Job? = null
+    private var latestRelease: LauncherUpdateManager.Release? = null
 
     override fun onStop() {
         super.onStop()
@@ -123,6 +134,17 @@ class SettingsDialog(
 
         binding.btnCancel.setOnClickListener { dismiss() }
         binding.btnSave.setOnClickListener { saveValues() }
+
+        binding.tvAppVersion.text = "설치된 버전: v${LauncherUpdateManager.installedVersion(context)}"
+        binding.btnUpdate.setOnClickListener {
+            val release = latestRelease
+            if (release != null && LauncherUpdateManager.isNewer(release, context)) {
+                downloadAndInstall(release)
+            } else {
+                checkForUpdates()
+            }
+        }
+        checkForUpdates()
     }
 
     private fun loadCurrentValues() {
@@ -177,5 +199,63 @@ class SettingsDialog(
         Toast.makeText(context, "설정이 저장되었습니다.", Toast.LENGTH_SHORT).show()
         onSettingsSaved()
         dismiss()
+    }
+
+    private fun checkForUpdates() {
+        if (updateJob?.isActive == true) return
+        latestRelease = null
+        binding.btnUpdate.isEnabled = false
+        binding.btnUpdate.text = "버전 확인 중..."
+        binding.tvUpdateStatus.text = "GitHub 최신 버전을 확인하고 있습니다."
+        updateJob = updateScope.launch {
+            try {
+                val release = withContext(Dispatchers.IO) { LauncherUpdateManager.latestRelease() }
+                latestRelease = release
+                val installed = LauncherUpdateManager.installedVersion(context)
+                if (LauncherUpdateManager.isNewer(release, context)) {
+                    binding.tvUpdateStatus.text = "새 버전 v${release.version} 사용 가능 (현재 v$installed)"
+                    binding.btnUpdate.text = "v${release.version} 다운로드 및 설치"
+                } else {
+                    binding.tvUpdateStatus.text = "최신 버전입니다 (GitHub v${release.version})"
+                    binding.btnUpdate.text = "최신 버전 다시 확인"
+                }
+            } catch (_: Exception) {
+                binding.tvUpdateStatus.text = "최신 버전을 확인하지 못했습니다. 네트워크를 확인해 주세요."
+                binding.btnUpdate.text = "다시 확인"
+            } finally {
+                binding.btnUpdate.isEnabled = true
+            }
+        }
+    }
+
+    private fun downloadAndInstall(release: LauncherUpdateManager.Release) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
+            binding.tvUpdateStatus.text = "업데이트 설치 권한을 허용한 뒤 다시 눌러 주세요."
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            return
+        }
+
+        binding.btnUpdate.isEnabled = false
+        binding.btnUpdate.text = "다운로드 중..."
+        binding.tvUpdateStatus.text = "GitHub에서 v${release.version} APK를 확인하고 있습니다."
+        updateJob = updateScope.launch {
+            try {
+                val apk = withContext(Dispatchers.IO) { LauncherUpdateManager.downloadAndVerify(context, release) }
+                val installer = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(LauncherUpdateManager.installUri(context, apk), "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(installer)
+                binding.tvUpdateStatus.text = "Android 설치 화면에서 업데이트를 완료해 주세요."
+                binding.btnUpdate.text = "설치 화면 열림"
+            } catch (_: Exception) {
+                binding.tvUpdateStatus.text = "다운로드 또는 검증에 실패했습니다. 다시 시도해 주세요."
+                binding.btnUpdate.text = "다시 다운로드"
+                binding.btnUpdate.isEnabled = true
+            }
+        }
     }
 }

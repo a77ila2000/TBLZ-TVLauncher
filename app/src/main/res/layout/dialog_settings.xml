@@ -267,6 +267,46 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- App update -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="앱 업데이트"
+            android:textColor="@color/primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvAppVersion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/text_white"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvUpdateStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="GitHub 최신 버전을 확인합니다."
+            android:textColor="@color/text_dim"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnUpdate"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_btn_primary"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="최신 버전 확인"
+            android:textColor="@color/color_btn_text"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
         <!-- Bottom Action Buttons: [ 초기화 ] [ 취소 ] [ 저장 ] -->
         <LinearLayout
             android:layout_width="match_parent"

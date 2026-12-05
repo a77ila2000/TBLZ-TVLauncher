@@ -57,6 +57,6 @@
 
 [변경 내역](CHANGELOG.md)
 
-v1.0.29 (versionCode 30). [APK와 SHA-256 다운로드](https://github.com/a77ila2000/TBLZ-TVLauncher/releases/tag/v1.0.29).
+v1.0.30 (versionCode 31). [APK와 SHA-256 다운로드](https://github.com/a77ila2000/TBLZ-TVLauncher/releases/tag/v1.0.30).
 
-앱 바로가기 행을 화면 하단에 고정합니다. Wavve 로그아웃 시 저장된 계정 정보도 삭제하고, 세션 만료 시에는 저장된 계정으로 한 번 갱신해 재시도합니다. [변경 내역](CHANGELOG.md).
+로그인 설정에서 GitHub 최신 버전을 확인하고 업데이트할 수 있습니다. 앱 바로가기 행을 화면 하단에 고정하며, Wavve 세션 만료 시 저장 계정으로 갱신해 재생을 재시도합니다. [변경 내역](CHANGELOG.md).
